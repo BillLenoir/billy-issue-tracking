@@ -85,7 +85,7 @@
       "name": "db:generate",
       "steps": [
         {
-          "exec": "drizzle-kit generate"
+          "exec": "drizzle-kit generate --config=drizzle.config.ts"
         }
       ]
     },
@@ -93,7 +93,7 @@
       "name": "db:migrate",
       "steps": [
         {
-          "exec": "drizzle-kit migrate"
+          "exec": "drizzle-kit migrate --config=drizzle.config.ts"
         }
       ]
     },

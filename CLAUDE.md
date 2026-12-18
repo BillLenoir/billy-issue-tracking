@@ -5,7 +5,7 @@ Runs locally only; no auth, no multi-user.
 
 ## Domain
 
-- Issue: title (required), description (Markdown, optional), parent (optional),
+- Issue: title (required, non-empty), description (Markdown, optional), parent (optional),
   workflow state (required).
 - Tag: title (required, unique, case-insensitive).
 - An issue has zero or one parent and any number of children.
@@ -32,8 +32,9 @@ Runs locally only; no auth, no multi-user.
 ## Rules
 
 - An issue cannot be its own ancestor. Reject any parent change that would create a cycle.
-- Deleting an issue with children: TBD (block / cascade / re-parent to grandparent).
-- Deleting a tag in use: TBD (block / detach from issues).
+- Deleting an issue removes its tag links; its children remain as root issues.
+- Deleting a tag removes its issue links; the issues remain.
+- Attaching an existing issue-tag link or detaching a missing link is a no-op.
 - Multi-tag filter: TBD (match any / match all).
 
 ## Features (MVP)
@@ -51,8 +52,8 @@ audit trail/history (planned as a later feature).
 
 - TypeScript (strict), Node LTS, projen (CommonJS output)
 - SQLite via Drizzle; migrations checked in
-- API: TBD (Apollo Server GraphQL, or Hono REST)
-- UI: React + Vite (+ Apollo Client if GraphQL)
+- API: TBD (deferred)
+- UI: React + Vite
 - Validation: Zod at the API boundary
 - Tests: Vitest
 

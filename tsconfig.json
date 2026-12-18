@@ -29,7 +29,8 @@
     "types": [
       "better-sqlite3",
       "node"
-    ]
+    ],
+    "skipLibCheck": true
   },
   "include": [
     "src/**/*.ts"

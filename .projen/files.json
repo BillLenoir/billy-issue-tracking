@@ -15,6 +15,7 @@
     ".projen/deps.json",
     ".projen/files.json",
     ".projen/tasks.json",
+    "drizzle.config.ts",
     "LICENSE",
     "projenrc/tsconfig.json",
     "test/tsconfig.json",

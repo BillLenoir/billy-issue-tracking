@@ -19,6 +19,8 @@ dist
 tsconfig.tsbuildinfo
 /.eslintrc.json
 /projenrc/tsconfig.json
+*.db
+.env
 /.gitattributes
 /.projenrc.ts
 /projenrc

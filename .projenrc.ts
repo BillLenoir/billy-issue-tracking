@@ -1,4 +1,4 @@
-import { javascript, typescript } from 'projen';
+import { javascript, TextFile, typescript } from 'projen';
 
 const project = new typescript.TypeScriptProject({
   name: 'jira-lite',
@@ -7,6 +7,11 @@ const project = new typescript.TypeScriptProject({
   packageManager: javascript.NodePackageManager.NPM,
   jest: false,
   release: false,
+  tsconfig: {
+    compilerOptions: {
+      skipLibCheck: true,
+    },
+  },
 
   // Linting and formatting
   eslint: true,
@@ -29,11 +34,34 @@ const project = new typescript.TypeScriptProject({
   gitignore: ['*.db', '.env'],
 });
 
+project.npmignore?.addPatterns('*.db', '.env');
+
 project.addTask('dev', { exec: 'tsx watch src/index.ts' });
 project.testTask.reset('vitest run');
 project.addTask('test:watch', { exec: 'vitest' });
 project.addTask('format', { exec: 'prettier --write .' });
-project.addTask('db:generate', { exec: 'drizzle-kit generate' });
-project.addTask('db:migrate', { exec: 'drizzle-kit migrate' });
+project.addTask('db:generate', {
+  exec: 'drizzle-kit generate --config=drizzle.config.ts',
+});
+project.addTask('db:migrate', {
+  exec: 'drizzle-kit migrate --config=drizzle.config.ts',
+});
+
+new TextFile(project, 'drizzle.config.ts', {
+  marker: true,
+  markerCommentPrefix: '//',
+  lines: [
+    "import { defineConfig } from 'drizzle-kit';",
+    '',
+    'export default defineConfig({',
+    "  dialect: 'sqlite',",
+    "  schema: './src/db/schema.ts',",
+    "  out: './drizzle',",
+    '  dbCredentials: {',
+    "    url: './jira-lite.db',",
+    '  },',
+    '});',
+  ],
+});
 
 project.synth();
