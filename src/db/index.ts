@@ -7,6 +7,8 @@ type DatabaseConnection = BetterSQLite3Database<typeof schema> & {
   $client: BetterSqliteDatabase;
 };
 
+export type AppDatabase = DatabaseConnection;
+
 export function createDatabase(path = 'jira-lite.db'): DatabaseConnection {
   const client = new Database(path);
   client.pragma('foreign_keys = ON');
