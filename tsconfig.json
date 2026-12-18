@@ -27,7 +27,7 @@
     "stripInternal": true,
     "target": "ES2020",
     "types": [
-      "jest",
+      "better-sqlite3",
       "node"
     ]
   },
