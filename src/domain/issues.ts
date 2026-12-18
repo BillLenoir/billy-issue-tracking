@@ -1,7 +1,7 @@
-import { eq } from 'drizzle-orm';
+import { and, eq, exists, isNull, sql, type SQL } from 'drizzle-orm';
 import type { AppDatabase } from '../db';
 import { DomainError } from './errors';
-import { issues, workflowStates } from '../db/schema';
+import { issueTags, issues, workflowStates } from '../db/schema';
 import type { WorkflowState } from '../db/schema';
 
 export interface CreateIssueInput {
@@ -13,6 +13,13 @@ export interface CreateIssueInput {
 export interface UpdateIssueInput {
   title?: string;
   description?: string | null;
+  parentId?: string | null;
+  state?: WorkflowState;
+}
+
+export interface ListIssuesFilters {
+  tagIds?: readonly string[];
+  text?: string;
   parentId?: string | null;
   state?: WorkflowState;
 }
@@ -53,8 +60,46 @@ export function getIssue(db: AppDatabase, id: string) {
   return db.select().from(issues).where(eq(issues.id, id)).get();
 }
 
-export function listIssues(db: AppDatabase) {
-  return db.select().from(issues).all();
+export function listIssues(db: AppDatabase, filters: ListIssuesFilters = {}) {
+  const conditions: SQL[] = [];
+
+  if (filters.parentId !== undefined) {
+    conditions.push(
+      filters.parentId === null ? isNull(issues.parentId) : eq(issues.parentId, filters.parentId),
+    );
+  }
+
+  if (filters.state !== undefined) {
+    conditions.push(eq(issues.state, filters.state));
+  }
+
+  for (const tagId of new Set(filters.tagIds ?? [])) {
+    conditions.push(
+      exists(
+        db
+          .select({ issueId: issueTags.issueId })
+          .from(issueTags)
+          .where(and(eq(issueTags.issueId, issues.id), eq(issueTags.tagId, tagId))),
+      ),
+    );
+  }
+
+  const text = filters.text?.trim();
+  if (text) {
+    const escapedText = text.replace(/[\\%_]/g, '\\$&');
+    const pattern = `%${escapedText}%`;
+    const escapeCharacter = '\\';
+    conditions.push(
+      sql`(
+        ${issues.title} LIKE ${pattern} ESCAPE ${escapeCharacter}
+        OR ${issues.description} LIKE ${pattern} ESCAPE ${escapeCharacter}
+      )`,
+    );
+  }
+
+  const query = db.select().from(issues);
+  const condition = and(...conditions);
+  return condition ? query.where(condition).all() : query.all();
 }
 
 export function updateIssue(db: AppDatabase, id: string, input: UpdateIssueInput) {

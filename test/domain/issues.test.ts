@@ -8,7 +8,7 @@ import {
   listIssues,
   updateIssue,
 } from '../../src/domain/issues';
-import { attachTagToIssue, listTagsForIssue, createTag } from '../../src/domain/tags';
+import { attachTagToIssue, createTag, listTagsForIssue } from '../../src/domain/tags';
 
 describe('issue domain operations', () => {
   let database: ReturnType<typeof createTestDatabase> | undefined;
@@ -49,6 +49,43 @@ describe('issue domain operations', () => {
       description: null,
       state: 'in_progress',
     });
+  });
+
+  it('filters by all selected tags', () => {
+    const db = getDatabase();
+    const bug = createTag(db, { title: 'Bug' });
+    const urgent = createTag(db, { title: 'Urgent' });
+    const bugOnly = createIssue(db, { title: 'Bug only' });
+    const urgentOnly = createIssue(db, { title: 'Urgent only' });
+    const both = createIssue(db, { title: 'Both tags' });
+
+    attachTagToIssue(db, bugOnly.id, bug.id);
+    attachTagToIssue(db, urgentOnly.id, urgent.id);
+    attachTagToIssue(db, both.id, bug.id);
+    attachTagToIssue(db, both.id, urgent.id);
+
+    expect(listIssues(db, { tagIds: [bug.id, urgent.id] })).toEqual([both]);
+    expect(listIssues(db, { tagIds: [bug.id, urgent.id, bug.id] })).toEqual([both]);
+    expect(listIssues(db, { tagIds: [] })).toHaveLength(3);
+  });
+
+  it('filters case-insensitive substrings across title and description, parent, and state', () => {
+    const db = getDatabase();
+    const root = createIssue(db, { title: 'Database issue' });
+    const child = createIssue(db, {
+      title: 'Search details',
+      description: 'Related to DATABASE behavior',
+      parentId: root.id,
+    });
+    const otherRoot = createIssue(db, { title: 'Search issue' });
+    const wildcard = createIssue(db, { title: '100% complete' });
+    const inProgress = updateIssue(db, otherRoot.id, { state: 'in_progress' });
+
+    expect(listIssues(db, { text: 'data' })).toEqual([root, child]);
+    expect(listIssues(db, { text: 'database', parentId: root.id })).toEqual([child]);
+    expect(listIssues(db, { parentId: null })).toEqual([root, inProgress, wildcard]);
+    expect(listIssues(db, { state: 'in_progress' })).toEqual([inProgress]);
+    expect(listIssues(db, { text: '100%' })).toEqual([wildcard]);
   });
 
   it('rejects empty titles and missing parents', () => {

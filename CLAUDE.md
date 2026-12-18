@@ -35,7 +35,8 @@ Runs locally only; no auth, no multi-user.
 - Deleting an issue removes its tag links; its children remain as root issues.
 - Deleting a tag removes its issue links; the issues remain.
 - Attaching an existing issue-tag link or detaching a missing link is a no-op.
-- Multi-tag filter: TBD (match any / match all).
+- Multi-tag filtering matches all selected tags (AND).
+- Text filtering uses case-insensitive substring matching across title and description.
 
 ## Features (MVP)
 
