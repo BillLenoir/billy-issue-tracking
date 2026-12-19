@@ -1,5 +1,5 @@
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { createDatabase, type AppDatabase } from '../../src/db';
+import { createDatabase, type AppDatabase } from '../../src/db/index.js';
 
 export function createTestDatabase(): AppDatabase {
   const database = createDatabase(':memory:');

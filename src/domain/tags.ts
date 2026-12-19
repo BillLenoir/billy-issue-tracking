@@ -1,7 +1,10 @@
 import { and, eq, ne, sql } from 'drizzle-orm';
-import type { AppDatabase } from '../db';
-import { DomainError } from './errors';
-import { issueTags, issues, tags } from '../db/schema';
+import { DomainError } from './errors.js';
+import type { AppDatabase } from '../db/index.js';
+import { issueTags, issues, tags } from '../db/schema.js';
+
+/** Tag lists are ordered by title, case-insensitive. */
+const titleOrder = sql`${tags.title} collate nocase`;
 
 export interface CreateTagInput {
   title: string;
@@ -28,7 +31,7 @@ export function getTag(db: AppDatabase, id: string) {
 }
 
 export function listTags(db: AppDatabase) {
-  return db.select().from(tags).all();
+  return db.select().from(tags).orderBy(titleOrder).all();
 }
 
 export function updateTag(db: AppDatabase, id: string, input: UpdateTagInput) {
@@ -69,6 +72,7 @@ export function listTagsForIssue(db: AppDatabase, issueId: string) {
     .from(issueTags)
     .innerJoin(tags, eq(issueTags.tagId, tags.id))
     .where(eq(issueTags.issueId, issueId))
+    .orderBy(titleOrder)
     .all();
 }
 

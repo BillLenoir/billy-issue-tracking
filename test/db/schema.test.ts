@@ -1,8 +1,8 @@
 import { eq } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createDatabase } from '../../src/db';
-import { issueTags, issues, tags } from '../../src/db/schema';
+import { createDatabase } from '../../src/db/index.js';
+import { issueTags, issues, tags } from '../../src/db/schema.js';
 
 describe('database schema', () => {
   let database: ReturnType<typeof createDatabase> | undefined;

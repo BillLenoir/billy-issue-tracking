@@ -6,6 +6,6 @@ export default defineConfig({
   schema: './src/db/schema.ts',
   out: './drizzle',
   dbCredentials: {
-    url: './jira-lite.db',
+    url: './billy-issue-tracking.db',
   },
 });

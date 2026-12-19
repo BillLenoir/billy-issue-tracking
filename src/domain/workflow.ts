@@ -1,4 +1,4 @@
-import type { WorkflowState } from '../db/schema';
+import type { WorkflowState } from '../db/schema.js';
 
 export const workflowStateLabels: Record<WorkflowState, string> = {
   backlog: 'Backlog',

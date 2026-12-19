@@ -4,6 +4,24 @@
     "PATH": "$(npx -c \"node --print process.env.PATH\")"
   },
   "tasks": {
+    "api:schema": {
+      "name": "api:schema",
+      "description": "Print the GraphQL schema to schema.graphql",
+      "steps": [
+        {
+          "exec": "tsx src/api/print-schema.ts"
+        }
+      ]
+    },
+    "api:schema:check": {
+      "name": "api:schema:check",
+      "description": "Fail if schema.graphql is out of date",
+      "steps": [
+        {
+          "exec": "tsx src/api/print-schema.ts --check"
+        }
+      ]
+    },
     "build": {
       "name": "build",
       "description": "Full release build",
@@ -103,9 +121,7 @@
       "steps": [
         {
           "execArgs": [
-            "ts-node",
-            "--project",
-            "projenrc/tsconfig.json",
+            "tsx",
             ".projenrc.ts"
           ]
         }
@@ -113,6 +129,7 @@
     },
     "dev": {
       "name": "dev",
+      "description": "Run the GraphQL API, restarting on source changes",
       "steps": [
         {
           "exec": "tsx watch src/index.ts"
@@ -205,7 +222,12 @@
     },
     "post-compile": {
       "name": "post-compile",
-      "description": "Runs after successful compilation"
+      "description": "Runs after successful compilation",
+      "steps": [
+        {
+          "spawn": "api:schema:check"
+        }
+      ]
     },
     "post-upgrade": {
       "name": "post-upgrade",
@@ -248,7 +270,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@types/better-sqlite3,@types/node,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,prettier,projen,ts-node,tsx,typescript,vitest,better-sqlite3,drizzle-orm,zod"
+            "--filter=@types/better-sqlite3,@types/node,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,prettier,projen,tsx,typescript,vitest,@apollo/server,@pothos/core,better-sqlite3,drizzle-orm,graphql,zod"
           ]
         },
         {
@@ -271,12 +293,14 @@
             "eslint",
             "prettier",
             "projen",
-            "ts-node",
             "tsx",
             "typescript",
             "vitest",
+            "@apollo/server",
+            "@pothos/core",
             "better-sqlite3",
             "drizzle-orm",
+            "graphql",
             "zod"
           ]
         },

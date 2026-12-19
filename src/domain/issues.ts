@@ -1,8 +1,8 @@
-import { and, eq, exists, isNull, sql, type SQL } from 'drizzle-orm';
-import type { AppDatabase } from '../db';
-import { DomainError } from './errors';
-import { issueTags, issues, workflowStates } from '../db/schema';
-import type { WorkflowState } from '../db/schema';
+import { and, desc, eq, exists, isNull, sql, type SQL } from 'drizzle-orm';
+import { DomainError } from './errors.js';
+import type { AppDatabase } from '../db/index.js';
+import { issueTags, issues, workflowStates } from '../db/schema.js';
+import type { WorkflowState } from '../db/schema.js';
 
 export interface CreateIssueInput {
   title: string;
@@ -45,6 +45,7 @@ export function createIssue(db: AppDatabase, input: CreateIssueInput) {
         title: input.title,
         description: input.description ?? null,
         parentId: input.parentId ?? null,
+        createdAt: new Date(),
       })
       .returning()
       .get();
@@ -97,10 +98,16 @@ export function listIssues(db: AppDatabase, filters: ListIssuesFilters = {}) {
     );
   }
 
-  const query = db.select().from(issues);
-  const condition = and(...conditions);
-  return condition ? query.where(condition).all() : query.all();
+  return db
+    .select()
+    .from(issues)
+    .where(and(...conditions))
+    .orderBy(...newestFirst)
+    .all();
 }
+
+/** Issue lists are ordered newest first; issues created in the same millisecond by insertion. */
+const newestFirst = [desc(issues.createdAt), desc(sql`${issues}.rowid`)];
 
 export function updateIssue(db: AppDatabase, id: string, input: UpdateIssueInput) {
   return db.transaction((tx) => {

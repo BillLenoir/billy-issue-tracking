@@ -4,6 +4,7 @@ import {
   check,
   foreignKey,
   index,
+  integer,
   primaryKey,
   sqliteTable,
   text,
@@ -23,6 +24,13 @@ export const issues = sqliteTable(
     description: text('description'),
     parentId: text('parent_id'),
     state: text('state', { enum: workflowStates }).notNull().default('backlog'),
+    // Set by createIssue in the domain. The constant 0 default exists only so the column could
+    // be added to a table with rows (SQLite rejects non-constant defaults in ADD COLUMN);
+    // migration 0002 backfilled those rows. Drizzle would prefer this default over a
+    // $defaultFn, so the domain sets the value explicitly.
+    createdAt: integer('created_at', { mode: 'timestamp_ms' })
+      .notNull()
+      .default(sql`0`),
   },
   (table) => [
     foreignKey({

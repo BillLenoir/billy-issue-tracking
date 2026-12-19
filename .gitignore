@@ -48,4 +48,5 @@ jspm_packages/
 !/.eslintrc.json
 !/projenrc/tsconfig.json
 !/drizzle.config.ts
+!/vitest.config.ts
 !/.projenrc.ts

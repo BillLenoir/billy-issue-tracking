@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { createTestDatabase } from './test-database';
-import { DomainError } from '../../src/domain/errors';
-import { createIssue, getIssue } from '../../src/domain/issues';
+import { createTestDatabase } from './test-database.js';
+import { DomainError } from '../../src/domain/errors.js';
+import { createIssue, getIssue } from '../../src/domain/issues.js';
 import {
   attachTagToIssue,
   createTag,
@@ -11,7 +11,7 @@ import {
   listTags,
   listTagsForIssue,
   updateTag,
-} from '../../src/domain/tags';
+} from '../../src/domain/tags.js';
 
 describe('tag domain operations', () => {
   let database: ReturnType<typeof createTestDatabase> | undefined;
@@ -66,6 +66,21 @@ describe('tag domain operations', () => {
     expect(listTagsForIssue(db, issue.id)).toEqual([]);
     expect(getIssue(db, issue.id)).toBeDefined();
     expect(getTag(db, tag.id)).toBeDefined();
+  });
+
+  it('lists tags ordered by title, case-insensitively', () => {
+    const db = getDatabase();
+    const issue = createIssue(db, { title: 'Issue' });
+    for (const title of ['feature', 'Bug', 'chore']) {
+      attachTagToIssue(db, issue.id, createTag(db, { title }).id);
+    }
+
+    expect(listTags(db).map((tag) => tag.title)).toEqual(['Bug', 'chore', 'feature']);
+    expect(listTagsForIssue(db, issue.id).map((tag) => tag.title)).toEqual([
+      'Bug',
+      'chore',
+      'feature',
+    ]);
   });
 
   it('deleting a tag removes its links but preserves issues', () => {
