@@ -24,4 +24,7 @@
 /projenrc/tsconfig.json linguist-generated linguist-language=JSON-with-Comments
 /test/tsconfig.json linguist-generated linguist-language=JSON-with-Comments
 /tsconfig.json linguist-generated linguist-language=JSON-with-Comments
+/ui/codegen.ts linguist-generated
+/ui/tsconfig.json linguist-generated linguist-language=JSON-with-Comments
+/ui/vite.config.ts linguist-generated
 /vitest.config.ts linguist-generated

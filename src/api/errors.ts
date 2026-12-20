@@ -1,27 +1,31 @@
+import type { Middleware } from '@gqloom/core';
 import { GraphQLError } from 'graphql';
-import { z } from 'zod';
 import { DomainError } from '../domain/errors.js';
 
-/** Validates resolver input with Zod, reporting failures as BAD_USER_INPUT. */
-export function parseInput<T extends z.ZodType>(schema: T, value: unknown): z.output<T> {
-  const result = schema.safeParse(value);
-  if (!result.success) {
-    throw new GraphQLError(z.prettifyError(result.error), {
-      extensions: { code: 'BAD_USER_INPUT' },
-    });
-  }
-
-  return result.data;
-}
-
-/** Runs a domain operation, turning a DomainError into a GraphQL error with the same code. */
-export function callDomain<T>(operation: () => T): T {
+/**
+ * Global middleware that gives errors a code in extensions.code:
+ * a DomainError keeps its own code (ISSUE_CYCLE, TAG_NOT_FOUND, ...), and input that
+ * fails Zod validation becomes BAD_USER_INPUT.
+ */
+export const errorCodes: Middleware = async ({ next }) => {
   try {
-    return operation();
+    return await next();
   } catch (error) {
     if (error instanceof DomainError) {
       throw new GraphQLError(error.message, { extensions: { code: error.code } });
     }
+    if (isInputValidationError(error)) {
+      throw new GraphQLError(error.message, { extensions: { code: 'BAD_USER_INPUT' } });
+    }
     throw error;
   }
+};
+
+// GQLoom reports failed input validation as a GraphQLError carrying the schema's issues.
+function isInputValidationError(error: unknown): error is GraphQLError {
+  return (
+    error instanceof GraphQLError &&
+    error.extensions.issues !== undefined &&
+    error.extensions.code === undefined
+  );
 }

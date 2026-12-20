@@ -21,6 +21,7 @@ tsconfig.tsbuildinfo
 /projenrc/tsconfig.json
 *.db
 .env
+/ui/tsconfig.json
 /.gitattributes
 /.projenrc.ts
 /projenrc

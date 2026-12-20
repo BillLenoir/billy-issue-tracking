@@ -57,49 +57,77 @@ audit trail/history (planned as a later feature).
 
 - TypeScript (strict), Node LTS, projen (ESM: "type": "module", TypeScript `nodenext`)
 - SQLite via Drizzle; migrations checked in
-- API: Apollo Server (GraphQL), code-first with Pothos
-- UI: React + Vite
+- Two local databases: production (billy-issue-tracking.db) and testing
+  (billy-issue-tracking.testing.db). `dev` runs on production; `dev-testing` reseeds testing
+  and runs on it. Underneath, the BILLY_DB environment variable selects the database
+  (production when unset). The file names live only in src/db/databases.ts. Vitest uses
+  neither; tests run on in-memory databases.
+- API: Apollo Server (GraphQL), code-first with GQLoom (Zod weaver; versions pinned exactly)
+- UI: React + Vite, Apollo Client 4, GraphQL Code Generator (client preset)
 - Validation: Zod at the API boundary
 - Tests: Vitest
 
 ## API layer
 
 - The GraphQL API is a thin adapter over the domain services in src/domain/.
-- The schema is defined code-first with Pothos, in src/api/: builder.ts for the builder,
-  one file per GraphQL type, and schema.ts to assemble them.
-- GraphQL enum values are upper case (BACKLOG, IN_PROGRESS); the enum definition maps them
-  to the stored values. Display labels are served by the workflowStates query.
+- The schema is defined code-first with GQLoom. Zod schemas are the API's types: GQLoom
+  weaves each into a GraphQL type and validates arguments against it before a resolver runs.
+- Layout of src/api/: types.ts for the Zod schemas (object, enum and input types),
+  one resolver file per GraphQL type (issue.ts, tag.ts, workflow-state.ts), errors.ts for
+  the error middleware, context.ts for the request context, and schema.ts to weave them.
+- GraphQL enum values are upper case (BACKLOG, IN_PROGRESS); the Zod enum's keys are the
+  GraphQL names and its values are the stored values. Display labels are served by the
+  workflowStates query.
 - Explicit null is accepted only where it has a meaning: clearing a description,
   making an issue a root issue (parentId: null), or filtering for root issues
   (filter parentId: null; omitting parentId means any parent). Elsewhere it is
   rejected with BAD_USER_INPUT.
-- Resolvers validate arguments with plain Zod (no Pothos validation plugin), then call
-  domain functions. No SQL and no domain rules in resolvers; filtering, cycle prevention,
-  and tag-link behavior stay in the domain layer.
+- Resolvers call domain functions. No SQL and no domain rules in resolvers; filtering,
+  cycle prevention, and tag-link behavior stay in the domain layer. Don't use
+  @gqloom/drizzle's resolver factory: it writes SQL from resolvers, bypassing the domain.
 - The built schema is printed to a checked-in schema.graphql at the repository root, so
   API changes show up as schema diffs. schema.graphql is generated; never edit it by hand.
   The build fails if it is out of date.
-- Map each DomainError code to a GraphQL error with that code in `extensions.code`.
+- Map each DomainError code to a GraphQL error with that code in `extensions.code`. One
+  global middleware (errors.ts) does this, and gives Zod input failures BAD_USER_INPUT.
 - Keep the domain independent of Apollo so the API layer stays replaceable.
+
+## UI
+
+- The UI lives in ui/ in this package: ui/index.html, ui/src/ for the app. Its tsconfig,
+  vite.config.ts and codegen.ts are generated from .projenrc.ts.
+- Queries are written with `graphql()` from ui/src/gql, in .tsx files. Codegen reads
+  schema.graphql plus those queries and generates typed documents into ui/src/gql/.
+  ui/src/gql/ is generated and checked in; never edit it by hand. Run ui:codegen after
+  changing a query or schema.graphql; the build fails if ui/src/gql is out of date.
+- In dev, Vite proxies /graphql to the API on :4000, so the API must be running too.
+- Send only the filters that are set: the API rejects null for most input fields.
+- No router, no UI component library, plain CSS (ui/src/styles.css) for now.
 
 ## Project configuration
 
 - All project config lives in .projenrc.ts.
 - Never edit package.json, tsconfig.json, .gitignore, or other generated files directly.
 - After changing .projenrc.ts, run `npx projen` to regenerate.
-- The app is ESM. Relative imports need an explicit extension: `./schema.js`, and
-  `../db/index.js` for a directory. tsc reports any that are missing.
+- The app is ESM. In src/ and test/ (Node), relative imports need an explicit extension:
+  `./schema.js`, and `../db/index.js` for a directory. tsc reports any that are missing.
+  ui/ is bundled by Vite (bundler resolution), so its imports have no extension.
 - .projenrc.ts and the dev task run with tsx.
 - vitest.config.ts makes Vitest resolve packages with Node's export conditions. Without it,
   tests load two copies of graphql (graphql 17 has a 'development' build that only Vitest picks).
 
 ## Commands
 
-- Dev: npx projen dev (GraphQL API at <http://localhost:4000>; set PORT to change it)
+- Dev: npx projen dev (production database; GraphQL API at <http://localhost:4000>; set PORT
+  to change it)
+- Dev on the testing database: npx projen dev-testing (empties and reseeds it first)
+- UI dev: npx projen ui:dev (UI at <http://localhost:5173>; run alongside npx projen dev)
+- Regenerate UI query types: npx projen ui:codegen
 - Build: npx projen build
 - Test: npx projen test (watch: npx projen test:watch)
 - Generate migration: npx projen db:generate
-- Run migrations: npx projen db:migrate
+- Run migrations: npx projen db:migrate (production; BILLY_DB=testing for the testing database)
+- Seed the testing database: npx projen db:seed (wipes it first; never touches production)
 - Regenerate schema.graphql: npx projen api:schema
 
 ## How to work with me

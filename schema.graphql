@@ -1,16 +1,54 @@
-# Generated from the Pothos schema in src/api. Do not edit by hand.
+# Generated from the GQLoom schema in src/api. Do not edit by hand.
 # Regenerate with: npx projen api:schema
 
-"""
-An instant in time, as an ISO 8601 string in UTC (2026-12-19T10:30:00.000Z).
-"""
-scalar DateTime
+type Issue {
+  id: ID!
+  title: String!
+
+  """Markdown."""
+  description: String
+  state: WorkflowState!
+  createdAt: DateTime!
+  parent: Issue
+
+  """Newest first."""
+  children: [Issue!]!
+  tags: [Tag!]!
+}
 
 enum WorkflowState {
   BACKLOG
   IN_PROGRESS
   DONE
   NEVER_MIND
+}
+
+"""
+An instant in time, as an ISO 8601 string in UTC (2026-12-19T10:30:00.000Z).
+"""
+scalar DateTime
+
+type Tag {
+  id: ID!
+  title: String!
+}
+
+type Query {
+  """Every workflow state with its display label, in workflow order."""
+  workflowStates: [WorkflowStateOption!]!
+  issue(id: ID!): Issue
+
+  """Issues matching the filter, newest first."""
+  issues(filter: IssueFilter): [Issue!]!
+  tag(id: ID!): Tag
+
+  """All tags, ordered by title."""
+  tags: [Tag!]!
+}
+
+type WorkflowStateOption {
+  value: WorkflowState!
+  label: String!
 }
 
 input IssueFilter {
@@ -27,12 +65,33 @@ input IssueFilter {
   state: WorkflowState
 }
 
+type Mutation {
+  createIssue(input: CreateIssueInput!): Issue!
+  updateIssue(id: ID!, input: UpdateIssueInput!): Issue!
+
+  """Returns the deleted issue ID. Its children become root issues."""
+  deleteIssue(id: ID!): ID!
+  createTag(input: CreateTagInput!): Tag!
+  updateTag(id: ID!, input: UpdateTagInput!): Tag!
+
+  """Returns the deleted tag ID. Issues that had the tag remain."""
+  deleteTag(id: ID!): ID!
+
+  """Attaching a tag the issue already has is a no-op."""
+  attachTag(issueId: ID!, tagId: ID!): Issue!
+
+  """Detaching a tag the issue does not have is a no-op."""
+  detachTag(issueId: ID!, tagId: ID!): Issue!
+}
+
 """New issues start in BACKLOG."""
 input CreateIssueInput {
   title: String!
 
   """Markdown."""
   description: String
+
+  """Parent issue. Omit or null for a root issue."""
   parentId: ID
 }
 
@@ -54,61 +113,4 @@ input CreateTagInput {
 
 input UpdateTagInput {
   title: String!
-}
-
-type WorkflowStateOption {
-  value: WorkflowState!
-  label: String!
-}
-
-type Issue {
-  id: ID!
-  title: String!
-
-  """Markdown."""
-  description: String
-  state: WorkflowState!
-  createdAt: DateTime!
-  parent: Issue
-
-  """Newest first."""
-  children: [Issue!]!
-  tags: [Tag!]!
-}
-
-type Tag {
-  id: ID!
-  title: String!
-}
-
-type Query {
-  """Every workflow state with its display label, in workflow order."""
-  workflowStates: [WorkflowStateOption!]!
-  issue(id: ID!): Issue
-
-  """Issues matching the filter, newest first."""
-  issues(filter: IssueFilter): [Issue!]!
-  tag(id: ID!): Tag
-
-  """All tags, ordered by title."""
-  tags: [Tag!]!
-}
-
-type Mutation {
-  createIssue(input: CreateIssueInput!): Issue!
-  updateIssue(id: ID!, input: UpdateIssueInput!): Issue!
-
-  """Returns the deleted issue ID. Its children become root issues."""
-  deleteIssue(id: ID!): ID!
-  createTag(input: CreateTagInput!): Tag!
-  updateTag(id: ID!, input: UpdateTagInput!): Tag!
-
-  """Returns the deleted tag ID. Issues that had the tag remain."""
-  deleteTag(id: ID!): ID!
-
-  """Attaching a tag the issue already has is a no-op."""
-  attachTag(issueId: ID!, tagId: ID!): Issue!
-
-  """Detaching a tag the issue does not have is a no-op."""
-  detachTag(issueId: ID!, tagId: ID!): Issue!
 }

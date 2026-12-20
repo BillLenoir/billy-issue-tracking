@@ -109,9 +109,22 @@
     },
     "db:migrate": {
       "name": "db:migrate",
+      "description": "Apply migrations to the database BILLY_DB selects (production by default)",
       "steps": [
         {
           "exec": "drizzle-kit migrate --config=drizzle.config.ts"
+        }
+      ]
+    },
+    "db:seed": {
+      "name": "db:seed",
+      "description": "Wipe the testing database and fill it with sample issues and tags",
+      "env": {
+        "BILLY_DB": "testing"
+      },
+      "steps": [
+        {
+          "exec": "tsx src/db/seed.ts"
         }
       ]
     },
@@ -129,8 +142,26 @@
     },
     "dev": {
       "name": "dev",
-      "description": "Run the GraphQL API, restarting on source changes",
+      "description": "Run the GraphQL API on the production database, restarting on source changes",
+      "env": {
+        "BILLY_DB": "production"
+      },
       "steps": [
+        {
+          "exec": "tsx watch src/index.ts"
+        }
+      ]
+    },
+    "dev-testing": {
+      "name": "dev-testing",
+      "description": "Reseed the testing database, then run the GraphQL API on it",
+      "env": {
+        "BILLY_DB": "testing"
+      },
+      "steps": [
+        {
+          "spawn": "db:seed"
+        },
         {
           "exec": "tsx watch src/index.ts"
         }
@@ -226,6 +257,15 @@
       "steps": [
         {
           "spawn": "api:schema:check"
+        },
+        {
+          "spawn": "ui:codegen:check"
+        },
+        {
+          "spawn": "ui:typecheck"
+        },
+        {
+          "spawn": "ui:build"
         }
       ]
     },
@@ -254,6 +294,54 @@
         }
       ]
     },
+    "ui:build": {
+      "name": "ui:build",
+      "description": "Build the UI into ui/dist",
+      "steps": [
+        {
+          "exec": "vite --config ui/vite.config.ts build"
+        }
+      ]
+    },
+    "ui:codegen": {
+      "name": "ui:codegen",
+      "description": "Generate typed GraphQL documents for the UI (ui/src/gql) from schema.graphql",
+      "steps": [
+        {
+          "exec": "graphql-codegen --config ui/codegen.ts"
+        }
+      ]
+    },
+    "ui:codegen:check": {
+      "name": "ui:codegen:check",
+      "description": "Fail if ui/src/gql is out of date",
+      "steps": [
+        {
+          "exec": "graphql-codegen --config ui/codegen.ts --check"
+        }
+      ]
+    },
+    "ui:dev": {
+      "name": "ui:dev",
+      "description": "Run the UI dev server (needs the API running: npx projen dev)",
+      "steps": [
+        {
+          "spawn": "ui:codegen"
+        },
+        {
+          "exec": "vite --config ui/vite.config.ts"
+        }
+      ]
+    },
+    "ui:typecheck": {
+      "name": "ui:typecheck",
+      "description": "Type-check the UI",
+      "steps": [
+        {
+          "exec": "tsc -p ui/tsconfig.json"
+        }
+      ]
+    },
     "upgrade": {
       "name": "upgrade",
       "description": "upgrade dependencies",
@@ -270,7 +358,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@types/better-sqlite3,@types/node,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,prettier,projen,tsx,typescript,vitest,@apollo/server,@pothos/core,better-sqlite3,drizzle-orm,graphql,zod"
+            "--filter=@graphql-codegen/cli,@graphql-codegen/client-preset,@types/better-sqlite3,@types/node,@types/react,@types/react-dom,@vitejs/plugin-react,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,prettier,projen,tsx,typescript,vite,vitest,@apollo/client,@apollo/server,better-sqlite3,drizzle-orm,graphql,react,react-dom,rxjs,zod"
           ]
         },
         {
@@ -280,10 +368,15 @@
           "execArgs": [
             "npm",
             "update",
+            "@graphql-codegen/cli",
+            "@graphql-codegen/client-preset",
             "@types/better-sqlite3",
             "@types/node",
+            "@types/react",
+            "@types/react-dom",
             "@typescript-eslint/eslint-plugin",
             "@typescript-eslint/parser",
+            "@vitejs/plugin-react",
             "constructs",
             "drizzle-kit",
             "eslint-config-prettier",
@@ -295,12 +388,18 @@
             "projen",
             "tsx",
             "typescript",
+            "vite",
             "vitest",
+            "@apollo/client",
             "@apollo/server",
-            "@pothos/core",
+            "@gqloom/core",
+            "@gqloom/zod",
             "better-sqlite3",
             "drizzle-orm",
             "graphql",
+            "react",
+            "react-dom",
+            "rxjs",
             "zod"
           ]
         },

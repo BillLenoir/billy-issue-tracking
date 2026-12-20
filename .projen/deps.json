@@ -1,11 +1,27 @@
 {
   "dependencies": [
     {
+      "name": "@graphql-codegen/cli",
+      "type": "build"
+    },
+    {
+      "name": "@graphql-codegen/client-preset",
+      "type": "build"
+    },
+    {
       "name": "@types/better-sqlite3",
       "type": "build"
     },
     {
       "name": "@types/node",
+      "type": "build"
+    },
+    {
+      "name": "@types/react",
+      "type": "build"
+    },
+    {
+      "name": "@types/react-dom",
       "type": "build"
     },
     {
@@ -16,6 +32,10 @@
     {
       "name": "@typescript-eslint/parser",
       "version": "^8",
+      "type": "build"
+    },
+    {
+      "name": "@vitejs/plugin-react",
       "type": "build"
     },
     {
@@ -65,15 +85,29 @@
       "type": "build"
     },
     {
+      "name": "vite",
+      "type": "build"
+    },
+    {
       "name": "vitest",
       "type": "build"
+    },
+    {
+      "name": "@apollo/client",
+      "type": "runtime"
     },
     {
       "name": "@apollo/server",
       "type": "runtime"
     },
     {
-      "name": "@pothos/core",
+      "name": "@gqloom/core",
+      "version": "0.17.0",
+      "type": "runtime"
+    },
+    {
+      "name": "@gqloom/zod",
+      "version": "0.16.1",
       "type": "runtime"
     },
     {
@@ -86,6 +120,18 @@
     },
     {
       "name": "graphql",
+      "type": "runtime"
+    },
+    {
+      "name": "react",
+      "type": "runtime"
+    },
+    {
+      "name": "react-dom",
+      "type": "runtime"
+    },
+    {
+      "name": "rxjs",
       "type": "runtime"
     },
     {

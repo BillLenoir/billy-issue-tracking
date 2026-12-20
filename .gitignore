@@ -32,6 +32,7 @@ jspm_packages/
 .cache
 *.db
 .env
+/ui/dist/
 !/.github/workflows/build.yml
 !/.github/workflows/self-mutation.yml
 !/.mergify.yml
@@ -47,6 +48,9 @@ jspm_packages/
 /dist/
 !/.eslintrc.json
 !/projenrc/tsconfig.json
+!/ui/tsconfig.json
+!/ui/vite.config.ts
+!/ui/codegen.ts
 !/drizzle.config.ts
 !/vitest.config.ts
 !/.projenrc.ts
