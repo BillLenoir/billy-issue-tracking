@@ -358,7 +358,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@graphql-codegen/cli,@graphql-codegen/client-preset,@types/better-sqlite3,@types/node,@types/react,@types/react-dom,@vitejs/plugin-react,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,prettier,projen,tsx,typescript,vite,vitest,@apollo/client,@apollo/server,better-sqlite3,drizzle-orm,graphql,react,react-dom,rxjs,zod"
+            "--filter=@graphql-codegen/cli,@graphql-codegen/client-preset,@types/better-sqlite3,@types/node,@types/react,@types/react-dom,@vitejs/plugin-react,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,prettier,projen,tsx,typescript,vite,vitest,@apollo/client,@apollo/server,better-sqlite3,drizzle-orm,graphql,react,react-dom,react-markdown,remark-gfm,rxjs,zod"
           ]
         },
         {
@@ -399,6 +399,8 @@
             "graphql",
             "react",
             "react-dom",
+            "react-markdown",
+            "remark-gfm",
             "rxjs",
             "zod"
           ]

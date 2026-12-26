@@ -48,6 +48,8 @@ const project = new typescript.TypeScriptProject({
     'react-dom',
     '@apollo/client',
     'rxjs',
+    'react-markdown',
+    'remark-gfm',
   ],
   devDeps: [
     'tsx',

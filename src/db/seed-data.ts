@@ -19,7 +19,28 @@ interface SeedIssue {
 const seedIssues: SeedIssue[] = [
   {
     title: 'Build the issue list page',
-    description: 'A read-only list first. Editing comes later.\n\n- Title, state, tags, created',
+    // Exercises the Markdown rendering: heading, table, task list, quote, code, link.
+    description: [
+      'A read-only list first. Editing comes later.',
+      '',
+      '## Columns',
+      '',
+      '| Column | Source |',
+      '| --- | --- |',
+      '| Title | `issue.title` |',
+      '| State | `workflowStates` label |',
+      '',
+      '- [x] Title, state, tags, created',
+      '- [ ] Parent filter',
+      '',
+      '> Keep it **plain CSS** for now.',
+      '',
+      '```ts',
+      'const filter = toIssueFilter(values);',
+      '```',
+      '',
+      'See the [React docs](https://react.dev).',
+    ].join('\n'),
     state: 'in_progress',
     tags: ['Feature', 'UI'],
     children: [

@@ -1,3 +1,5 @@
+import { formatCreated } from './format';
+import { issueHref } from './useHashRoute';
 import type { IssuesQuery, WorkflowState } from '../gql/graphql';
 
 type IssueRow = IssuesQuery['issues'][number];
@@ -8,11 +10,6 @@ interface IssueTableProps {
   /** Whether any filter is set, to pick the right empty message. */
   filtered: boolean;
 }
-
-const createdFormat = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-});
 
 export function IssueTable({ issues, stateLabels, filtered }: IssueTableProps) {
   if (issues.length === 0) {
@@ -34,7 +31,9 @@ export function IssueTable({ issues, stateLabels, filtered }: IssueTableProps) {
       <tbody>
         {issues.map((issue) => (
           <tr key={issue.id}>
-            <td>{issue.title}</td>
+            <td>
+              <a href={issueHref(issue.id)}>{issue.title}</a>
+            </td>
             <td>
               <span className={`state state-${issue.state.toLowerCase()}`}>
                 {stateLabels.get(issue.state) ?? issue.state}
@@ -48,9 +47,7 @@ export function IssueTable({ issues, stateLabels, filtered }: IssueTableProps) {
               ))}
             </td>
             <td>
-              <time dateTime={issue.createdAt}>
-                {createdFormat.format(new Date(issue.createdAt))}
-              </time>
+              <time dateTime={issue.createdAt}>{formatCreated(issue.createdAt)}</time>
             </td>
           </tr>
         ))}

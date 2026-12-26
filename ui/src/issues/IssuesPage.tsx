@@ -1,8 +1,10 @@
 import { useQuery } from '@apollo/client/react';
 import { useMemo, useState } from 'react';
 import { IssueFilters, type FilterValues } from './IssueFilters';
+import { IssueLayer } from './IssueLayer';
 import { IssueTable } from './IssueTable';
 import { useDebouncedValue } from './useDebouncedValue';
+import { issueHref, newIssueHref, useHashRoute } from './useHashRoute';
 import { graphql } from '../gql';
 import type { IssueFilter, WorkflowState } from '../gql/graphql';
 
@@ -37,6 +39,7 @@ const IssuesQuery = graphql(`
 const noFilters: FilterValues = { text: '', state: '', tagIds: [] };
 
 export function IssuesPage() {
+  const { route, navigate, close } = useHashRoute();
   const [filters, setFilters] = useState<FilterValues>(noFilters);
   const text = useDebouncedValue(filters.text.trim(), 250);
   const filter = useMemo(() => toIssueFilter({ ...filters, text }), [filters, text]);
@@ -58,12 +61,17 @@ export function IssuesPage() {
 
   return (
     <section className="issues-page">
-      <IssueFilters
-        values={filters}
-        onChange={setFilters}
-        states={options.data?.workflowStates ?? []}
-        tags={options.data?.tags ?? []}
-      />
+      <div className="toolbar">
+        <IssueFilters
+          values={filters}
+          onChange={setFilters}
+          states={options.data?.workflowStates ?? []}
+          tags={options.data?.tags ?? []}
+        />
+        <a className="button primary" href={newIssueHref}>
+          New issue
+        </a>
+      </div>
       {error ? (
         <p className="message message-error" role="alert">
           Could not load issues: {error.message}
@@ -75,6 +83,13 @@ export function IssuesPage() {
           issues={shown.issues}
           stateLabels={stateLabels}
           filtered={Object.keys(filter).length > 0}
+        />
+      )}
+      {route.kind !== 'list' && (
+        <IssueLayer
+          route={route}
+          onClose={close}
+          onCreated={(id) => navigate(issueHref(id), { replace: true })}
         />
       )}
     </section>

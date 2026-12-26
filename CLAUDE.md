@@ -103,6 +103,9 @@ audit trail/history (planned as a later feature).
 - In dev, Vite proxies /graphql to the API on :4000, so the API must be running too.
 - Send only the filters that are set: the API rejects null for most input fields.
 - No router, no UI component library, plain CSS (ui/src/styles.css) for now.
+- One issue opens in a modal layer over the list (native `<dialog>`), which is also the edit
+  and create view. The URL hash records it: `#issue/<id>` or `#new`, so Back and reload work.
+- Descriptions render with react-markdown + remark-gfm. Raw HTML in Markdown is not rendered.
 
 ## Project configuration
 
