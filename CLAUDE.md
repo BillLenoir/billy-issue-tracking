@@ -35,6 +35,8 @@ Runs locally only; no auth, no multi-user.
 - An issue cannot be its own ancestor. Reject any parent change that would create a cycle.
 - Deleting an issue removes its tag links; its children remain as root issues.
 - Deleting a tag removes its issue links; the issues remain.
+- Tags are a controlled vocabulary: they are created, renamed and deleted only in tag
+  management, never while editing an issue.
 - Attaching an existing issue-tag link or detaching a missing link is a no-op.
 - Multi-tag filtering matches all selected tags (AND).
 - Text filtering uses case-insensitive substring matching across title and description.

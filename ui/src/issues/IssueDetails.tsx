@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@apollo/client/react';
 import { useState } from 'react';
 import { formatCreated } from './format';
 import { IssueForm, type IssueFormValues } from './IssueForm';
+import { IssueTags } from './IssueTags';
 import { Markdown } from './Markdown';
 import { issueHref } from './useHashRoute';
 import { graphql } from '../gql';
@@ -33,6 +34,10 @@ const IssueQuery = graphql(`
       value
       label
     }
+    tags {
+      id
+      title
+    }
   }
 `);
 
@@ -57,7 +62,7 @@ interface IssueDetailsProps {
   onDirtyChange: (dirty: boolean) => void;
 }
 
-/** One issue: read view with Markdown, an instant state change, and an Edit form. */
+/** One issue: read view with Markdown, instant state and tag changes, and an Edit form. */
 export function IssueDetails({ id, titleId, onDirtyChange }: IssueDetailsProps) {
   // Revalidate on open: another issue's edit may have changed this one's children.
   const { data, error } = useQuery(IssueQuery, {
@@ -173,15 +178,7 @@ export function IssueDetails({ id, titleId, onDirtyChange }: IssueDetailsProps) 
         <div>
           <dt>Tags</dt>
           <dd>
-            {issue.tags.length > 0 ? (
-              issue.tags.map((tag) => (
-                <span key={tag.id} className="tag">
-                  {tag.title}
-                </span>
-              ))
-            ) : (
-              <span className="muted">None</span>
-            )}
+            <IssueTags issueId={id} tags={issue.tags} allTags={data.tags} />
           </dd>
         </div>
       </dl>

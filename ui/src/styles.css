@@ -187,6 +187,36 @@ button:disabled {
   margin: 0 0.25rem 0.25rem 0;
 }
 
+.issue-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+.issue-tags:focus {
+  outline: none;
+}
+
+.issue-tags .tag {
+  margin: 0;
+}
+
+.issue-tags .message {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.tag-remove {
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  padding: 0 0.125rem;
+  margin-left: 0.25rem;
+}
+
 .message {
   color: var(--muted);
 }
