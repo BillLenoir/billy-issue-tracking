@@ -16,7 +16,8 @@ function parse(hash: string): HashRoute {
 
 /**
  * The current hash route. Links change it with plain hrefs, so Back and reload work.
- * `close` adds a history entry without a hash, so Back after closing reopens the issue.
+ * `close` adds a history entry without a hash, so Back after closing reopens the issue. With
+ * replace, it replaces the current entry instead (e.g. when the issue was deleted).
  */
 export function useHashRoute() {
   const [route, setRoute] = useState(() => parse(window.location.hash));
@@ -40,8 +41,13 @@ export function useHashRoute() {
     }
   }, []);
 
-  const close = useCallback(() => {
-    window.history.pushState(null, '', window.location.pathname + window.location.search);
+  const close = useCallback(({ replace = false } = {}) => {
+    const url = window.location.pathname + window.location.search;
+    if (replace) {
+      window.history.replaceState(null, '', url);
+    } else {
+      window.history.pushState(null, '', url);
+    }
     setRoute({ kind: 'list' });
   }, []);
 

@@ -91,6 +91,11 @@ button.primary,
   border-color: var(--accent);
 }
 
+button.danger {
+  color: #cf222e;
+  border-color: #cf222e;
+}
+
 button:disabled {
   opacity: 0.6;
   cursor: default;
@@ -315,6 +320,10 @@ body:has(.layer[open]) {
 .actions {
   display: flex;
   gap: 0.5rem;
+}
+
+.actions .danger {
+  margin-left: auto;
 }
 
 .issue-form {

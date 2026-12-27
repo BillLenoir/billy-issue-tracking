@@ -8,13 +8,14 @@ interface IssueLayerProps {
   route: { kind: 'issue'; id: string } | { kind: 'new' };
   onClose: () => void;
   onCreated: (id: string) => void;
+  onDeleted: () => void;
 }
 
 /**
  * A modal over the issue list, on the native <dialog>: it keeps focus inside, and Esc,
  * the close button or a click on the backdrop close it. Unsaved edits ask first.
  */
-export function IssueLayer({ route, onClose, onCreated }: IssueLayerProps) {
+export function IssueLayer({ route, onClose, onCreated, onDeleted }: IssueLayerProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [dirty, setDirty] = useState(false);
 
@@ -61,7 +62,13 @@ export function IssueLayer({ route, onClose, onCreated }: IssueLayerProps) {
           />
         ) : (
           // Keyed by issue, so moving to a parent or child starts fresh (not in edit mode).
-          <IssueDetails key={route.id} id={route.id} titleId={titleId} onDirtyChange={setDirty} />
+          <IssueDetails
+            key={route.id}
+            id={route.id}
+            titleId={titleId}
+            onDeleted={onDeleted}
+            onDirtyChange={setDirty}
+          />
         )}
       </div>
     </dialog>

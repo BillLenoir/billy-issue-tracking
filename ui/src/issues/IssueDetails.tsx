@@ -56,14 +56,21 @@ const UpdateIssueMutation = graphql(`
   }
 `);
 
+const DeleteIssueMutation = graphql(`
+  mutation DeleteIssue($id: ID!) {
+    deleteIssue(id: $id)
+  }
+`);
+
 interface IssueDetailsProps {
   id: string;
   titleId: string;
+  onDeleted: () => void;
   onDirtyChange: (dirty: boolean) => void;
 }
 
-/** One issue: read view with Markdown, instant state and tag changes, and an Edit form. */
-export function IssueDetails({ id, titleId, onDirtyChange }: IssueDetailsProps) {
+/** One issue: read view with Markdown, instant state and tag changes, an Edit form, and Delete. */
+export function IssueDetails({ id, titleId, onDeleted, onDirtyChange }: IssueDetailsProps) {
   // Revalidate on open: another issue's edit may have changed this one's children.
   const { data, error } = useQuery(IssueQuery, {
     variables: { id },
@@ -71,6 +78,8 @@ export function IssueDetails({ id, titleId, onDirtyChange }: IssueDetailsProps) 
   });
   // Refetch the list (and this view) so filters and ordering reflect the change.
   const [update, updating] = useMutation(UpdateIssueMutation, { refetchQueries: 'active' });
+  // Refetch only the list: refetching this view would find the issue gone.
+  const [remove, removing] = useMutation(DeleteIssueMutation, { refetchQueries: ['Issues'] });
   const [editing, setEditing] = useState(false);
 
   if (error) {
@@ -135,6 +144,15 @@ export function IssueDetails({ id, titleId, onDirtyChange }: IssueDetailsProps) 
 
   const changeState = (state: WorkflowState) => {
     update({ variables: { id, input: { state } } }).catch(() => {}); // Shown from updating.error.
+  };
+
+  const confirmDelete = () => {
+    if (!window.confirm(deleteWarning(issue.title, issue.children.length))) {
+      return;
+    }
+    remove({ variables: { id } })
+      .then(onDeleted)
+      .catch(() => {}); // Shown from removing.error.
   };
 
   return (
@@ -219,12 +237,37 @@ export function IssueDetails({ id, titleId, onDirtyChange }: IssueDetailsProps) 
           className="primary"
           onClick={() => {
             updating.reset();
+            removing.reset();
             setEditing(true);
           }}
+          disabled={removing.loading}
         >
           Edit
         </button>
+        <button
+          type="button"
+          className="danger"
+          onClick={confirmDelete}
+          disabled={removing.loading}
+        >
+          Delete
+        </button>
       </div>
+      {removing.error && (
+        <p className="message message-error" role="alert">
+          Could not delete the issue: {removing.error.message}
+        </p>
+      )}
     </article>
   );
+}
+
+function deleteWarning(title: string, childCount: number): string {
+  const warning = `Delete "${title}"? This can't be undone.`;
+  if (childCount === 0) {
+    return warning;
+  }
+  return childCount === 1
+    ? `${warning} Its child will become a root issue.`
+    : `${warning} Its ${childCount} children will become root issues.`;
 }

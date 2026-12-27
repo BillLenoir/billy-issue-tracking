@@ -16,6 +16,7 @@ import type { TypedDocumentNode as DocumentNode } from '@graphql-typed-document-
 type Documents = {
     "\n  query Issue($id: ID!) {\n    issue(id: $id) {\n      id\n      title\n      description\n      state\n      createdAt\n      parent {\n        id\n        title\n      }\n      children {\n        id\n        title\n        state\n      }\n      tags {\n        id\n        title\n      }\n    }\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n  }\n": typeof types.IssueDocument,
     "\n  mutation UpdateIssue($id: ID!, $input: UpdateIssueInput!) {\n    updateIssue(id: $id, input: $input) {\n      id\n      title\n      description\n      state\n      parent {\n        id\n        title\n      }\n    }\n  }\n": typeof types.UpdateIssueDocument,
+    "\n  mutation DeleteIssue($id: ID!) {\n    deleteIssue(id: $id)\n  }\n": typeof types.DeleteIssueDocument,
     "\n  query ParentOptions {\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": typeof types.ParentOptionsDocument,
     "\n  mutation AttachTag($issueId: ID!, $tagId: ID!) {\n    attachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": typeof types.AttachTagDocument,
     "\n  mutation DetachTag($issueId: ID!, $tagId: ID!) {\n    detachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": typeof types.DetachTagDocument,
@@ -26,6 +27,7 @@ type Documents = {
 const documents: Documents = {
     "\n  query Issue($id: ID!) {\n    issue(id: $id) {\n      id\n      title\n      description\n      state\n      createdAt\n      parent {\n        id\n        title\n      }\n      children {\n        id\n        title\n        state\n      }\n      tags {\n        id\n        title\n      }\n    }\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n  }\n": types.IssueDocument,
     "\n  mutation UpdateIssue($id: ID!, $input: UpdateIssueInput!) {\n    updateIssue(id: $id, input: $input) {\n      id\n      title\n      description\n      state\n      parent {\n        id\n        title\n      }\n    }\n  }\n": types.UpdateIssueDocument,
+    "\n  mutation DeleteIssue($id: ID!) {\n    deleteIssue(id: $id)\n  }\n": types.DeleteIssueDocument,
     "\n  query ParentOptions {\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": types.ParentOptionsDocument,
     "\n  mutation AttachTag($issueId: ID!, $tagId: ID!) {\n    attachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": types.AttachTagDocument,
     "\n  mutation DetachTag($issueId: ID!, $tagId: ID!) {\n    detachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": types.DetachTagDocument,
@@ -56,6 +58,10 @@ export function graphql(source: "\n  query Issue($id: ID!) {\n    issue(id: $id)
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation UpdateIssue($id: ID!, $input: UpdateIssueInput!) {\n    updateIssue(id: $id, input: $input) {\n      id\n      title\n      description\n      state\n      parent {\n        id\n        title\n      }\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateIssue($id: ID!, $input: UpdateIssueInput!) {\n    updateIssue(id: $id, input: $input) {\n      id\n      title\n      description\n      state\n      parent {\n        id\n        title\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteIssue($id: ID!) {\n    deleteIssue(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteIssue($id: ID!) {\n    deleteIssue(id: $id)\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

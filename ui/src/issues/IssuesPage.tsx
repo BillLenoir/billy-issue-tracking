@@ -45,7 +45,11 @@ export function IssuesPage() {
   const filter = useMemo(() => toIssueFilter({ ...filters, text }), [filters, text]);
 
   const options = useQuery(FilterOptionsQuery);
-  const issues = useQuery(IssuesQuery, { variables: { filter } });
+  // Revalidate on every filter change: a create, edit or delete refetches only the current filter.
+  const issues = useQuery(IssuesQuery, {
+    variables: { filter },
+    fetchPolicy: 'cache-and-network',
+  });
 
   const stateLabels = useMemo(
     () =>
@@ -88,8 +92,9 @@ export function IssuesPage() {
       {route.kind !== 'list' && (
         <IssueLayer
           route={route}
-          onClose={close}
+          onClose={() => close()}
           onCreated={(id) => navigate(issueHref(id), { replace: true })}
+          onDeleted={() => close({ replace: true })}
         />
       )}
     </section>
