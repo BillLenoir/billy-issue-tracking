@@ -78,8 +78,10 @@ export function IssueDetails({ id, titleId, onDeleted, onDirtyChange }: IssueDet
   });
   // Refetch the list (and this view) so filters and ordering reflect the change.
   const [update, updating] = useMutation(UpdateIssueMutation, { refetchQueries: 'active' });
-  // Refetch only the list: refetching this view would find the issue gone.
-  const [remove, removing] = useMutation(DeleteIssueMutation, { refetchQueries: ['Issues'] });
+  // Refetch only the list and its filters: refetching this view would find the issue gone.
+  const [remove, removing] = useMutation(DeleteIssueMutation, {
+    refetchQueries: ['Issues', 'FilterOptions'],
+  });
   const [editing, setEditing] = useState(false);
 
   if (error) {

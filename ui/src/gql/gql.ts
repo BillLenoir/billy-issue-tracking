@@ -20,7 +20,7 @@ type Documents = {
     "\n  query ParentOptions {\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": typeof types.ParentOptionsDocument,
     "\n  mutation AttachTag($issueId: ID!, $tagId: ID!) {\n    attachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": typeof types.AttachTagDocument,
     "\n  mutation DetachTag($issueId: ID!, $tagId: ID!) {\n    detachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": typeof types.DetachTagDocument,
-    "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n  }\n": typeof types.FilterOptionsDocument,
+    "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": typeof types.FilterOptionsDocument,
     "\n  query Issues($filter: IssueFilter) {\n    issues(filter: $filter) {\n      id\n      title\n      state\n      createdAt\n      tags {\n        id\n        title\n      }\n    }\n  }\n": typeof types.IssuesDocument,
     "\n  mutation CreateIssue($input: CreateIssueInput!) {\n    createIssue(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateIssueDocument,
 };
@@ -31,7 +31,7 @@ const documents: Documents = {
     "\n  query ParentOptions {\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": types.ParentOptionsDocument,
     "\n  mutation AttachTag($issueId: ID!, $tagId: ID!) {\n    attachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": types.AttachTagDocument,
     "\n  mutation DetachTag($issueId: ID!, $tagId: ID!) {\n    detachTag(issueId: $issueId, tagId: $tagId) {\n      id\n      tags {\n        id\n        title\n      }\n    }\n  }\n": types.DetachTagDocument,
-    "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n  }\n": types.FilterOptionsDocument,
+    "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": types.FilterOptionsDocument,
     "\n  query Issues($filter: IssueFilter) {\n    issues(filter: $filter) {\n      id\n      title\n      state\n      createdAt\n      tags {\n        id\n        title\n      }\n    }\n  }\n": types.IssuesDocument,
     "\n  mutation CreateIssue($input: CreateIssueInput!) {\n    createIssue(input: $input) {\n      id\n    }\n  }\n": types.CreateIssueDocument,
 };
@@ -77,7 +77,7 @@ export function graphql(source: "\n  mutation DetachTag($issueId: ID!, $tagId: I
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
-export function graphql(source: "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n  }\n"): (typeof documents)["\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n  }\n"];
+export function graphql(source: "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n"];
 /**
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */

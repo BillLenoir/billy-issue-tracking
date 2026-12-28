@@ -1,9 +1,14 @@
 import type { WorkflowState } from '../gql/graphql';
 
+/** The parent filter's value for root issues only. Issue IDs are UUIDs, so it can't match one. */
+export const rootIssues = 'root';
+
 export interface FilterValues {
   text: string;
   /** Empty for any state. */
   state: WorkflowState | '';
+  /** Empty for any parent, rootIssues for none, or the parent's ID. */
+  parent: string;
   tagIds: string[];
 }
 
@@ -11,10 +16,11 @@ interface IssueFiltersProps {
   values: FilterValues;
   onChange: (values: FilterValues) => void;
   states: { value: WorkflowState; label: string }[];
+  parents: { id: string; title: string }[];
   tags: { id: string; title: string }[];
 }
 
-export function IssueFilters({ values, onChange, states, tags }: IssueFiltersProps) {
+export function IssueFilters({ values, onChange, states, parents, tags }: IssueFiltersProps) {
   const toggleTag = (tagId: string) =>
     onChange({
       ...values,
@@ -47,6 +53,22 @@ export function IssueFilters({ values, onChange, states, tags }: IssueFiltersPro
           {states.map((state) => (
             <option key={state.value} value={state.value}>
               {state.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="filter">
+        <span>Parent</span>
+        <select
+          value={values.parent}
+          onChange={(event) => onChange({ ...values, parent: event.target.value })}
+        >
+          <option value="">Any parent</option>
+          <option value={rootIssues}>None (root issues)</option>
+          {parents.map((parent) => (
+            <option key={parent.id} value={parent.id}>
+              {parent.title}
             </option>
           ))}
         </select>
