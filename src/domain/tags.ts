@@ -15,10 +15,10 @@ export interface UpdateTagInput {
 }
 
 export function createTag(db: AppDatabase, input: CreateTagInput) {
-  validateTitle(input.title);
-  assertUniqueTitle(db, input.title);
+  const title = normalizeTitle(input.title);
+  assertUniqueTitle(db, title);
 
-  const tag = db.insert(tags).values({ title: input.title }).returning().get();
+  const tag = db.insert(tags).values({ title }).returning().get();
   if (!tag) {
     throw new Error('Tag insert did not return the created tag');
   }
@@ -35,7 +35,7 @@ export function listTags(db: AppDatabase) {
 }
 
 export function updateTag(db: AppDatabase, id: string, input: UpdateTagInput) {
-  validateTitle(input.title);
+  const title = normalizeTitle(input.title);
 
   return db.transaction((tx) => {
     const current = tx.select().from(tags).where(eq(tags.id, id)).get();
@@ -43,14 +43,9 @@ export function updateTag(db: AppDatabase, id: string, input: UpdateTagInput) {
       throw new DomainError('TAG_NOT_FOUND', `Tag ${id} was not found`);
     }
 
-    assertUniqueTitle(tx, input.title, id);
+    assertUniqueTitle(tx, title, id);
 
-    const updated = tx
-      .update(tags)
-      .set({ title: input.title })
-      .where(eq(tags.id, id))
-      .returning()
-      .get();
+    const updated = tx.update(tags).set({ title }).where(eq(tags.id, id)).returning().get();
     if (!updated) {
       throw new Error(`Tag ${id} disappeared while it was being updated`);
     }
@@ -125,10 +120,13 @@ function assertUniqueTitle(
   }
 }
 
-function validateTitle(title: string): void {
-  if (title.trim().length === 0) {
+/** Trims surrounding spaces, so "Bug " and "Bug" can't be two tags. Rejects an empty title. */
+function normalizeTitle(title: string): string {
+  const trimmed = title.trim();
+  if (trimmed.length === 0) {
     throw new DomainError('INVALID_TITLE', 'Tag title must not be empty');
   }
+  return trimmed;
 }
 
 function issueExists(db: Pick<AppDatabase, 'select'>, issueId: string): boolean {

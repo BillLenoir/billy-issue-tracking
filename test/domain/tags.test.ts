@@ -52,6 +52,18 @@ describe('tag domain operations', () => {
     expect(() => updateTag(db, anotherTag.id, { title: 'BUG' })).toThrowError(DomainError);
   });
 
+  it('trims tag titles before storing and comparing them', () => {
+    const db = getDatabase();
+    const tag = createTag(db, { title: '  Bug ' });
+
+    expect(tag.title).toBe('Bug');
+    expect(() => createTag(db, { title: 'bug ' })).toThrowError(DomainError);
+
+    expect(updateTag(db, tag.id, { title: ' Defect  ' }).title).toBe('Defect');
+    const anotherTag = createTag(db, { title: 'Feature' });
+    expect(() => updateTag(db, anotherTag.id, { title: ' defect' })).toThrowError(DomainError);
+  });
+
   it('attaches and detaches tags idempotently', () => {
     const db = getDatabase();
     const issue = createIssue(db, { title: 'Issue' });

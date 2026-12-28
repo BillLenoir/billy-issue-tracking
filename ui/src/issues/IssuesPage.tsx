@@ -4,13 +4,14 @@ import { IssueFilters, rootIssues, type FilterValues } from './IssueFilters';
 import { IssueLayer } from './IssueLayer';
 import { IssueTable } from './IssueTable';
 import { useDebouncedValue } from './useDebouncedValue';
-import { issueHref, newIssueHref, useHashRoute } from './useHashRoute';
+import { issueHref, newIssueHref, tagsHref, useHashRoute } from './useHashRoute';
 import { graphql } from '../gql';
 import type {
   FilterOptionsQuery as FilterOptionsQueryResult,
   IssueFilter,
   WorkflowState,
 } from '../gql/graphql';
+import { TagLayer } from '../tags/TagLayer';
 
 const FilterOptionsQuery = graphql(`
   query FilterOptions {
@@ -55,11 +56,7 @@ export function IssuesPage() {
   const allIssues = options.data?.issues;
 
   const [chosen, setFilters] = useState<FilterValues>(noFilters);
-  // A deleted parent can't be filtered by, so fall back to any parent.
-  const filters = useMemo(
-    () => (parentIsGone(chosen.parent, allIssues) ? { ...chosen, parent: '' } : chosen),
-    [chosen, allIssues],
-  );
+  const filters = useMemo(() => withoutDeleted(chosen, options.data), [chosen, options.data]);
   const text = useDebouncedValue(filters.text.trim(), 250);
   const filter = useMemo(() => toIssueFilter({ ...filters, text }), [filters, text]);
   const parents = useMemo(
@@ -95,9 +92,14 @@ export function IssuesPage() {
           parents={parents}
           tags={options.data?.tags ?? []}
         />
-        <a className="button primary" href={newIssueHref}>
-          New issue
-        </a>
+        <div className="toolbar-actions">
+          <a className="button" href={tagsHref}>
+            Manage tags
+          </a>
+          <a className="button primary" href={newIssueHref}>
+            New issue
+          </a>
+        </div>
       </div>
       {error ? (
         <p className="message message-error" role="alert">
@@ -112,7 +114,8 @@ export function IssuesPage() {
           filtered={Object.keys(filter).length > 0}
         />
       )}
-      {route.kind !== 'list' && (
+      {route.kind === 'tags' && <TagLayer onClose={() => close()} />}
+      {(route.kind === 'issue' || route.kind === 'new') && (
         <IssueLayer
           route={route}
           onClose={() => close()}
@@ -126,13 +129,22 @@ export function IssuesPage() {
 
 type ParentCandidate = FilterOptionsQueryResult['issues'][number];
 
-function parentIsGone(parent: string, issues: readonly ParentCandidate[] | undefined): boolean {
-  return (
-    parent !== '' &&
-    parent !== rootIssues &&
-    issues !== undefined &&
-    !issues.some((issue) => issue.id === parent)
-  );
+/** A deleted parent or tag can't be filtered by, so fall back to any parent and drop the tag. */
+function withoutDeleted(
+  filters: FilterValues,
+  options: FilterOptionsQueryResult | undefined,
+): FilterValues {
+  if (!options) {
+    return filters;
+  }
+  const { parent, tagIds } = filters;
+  const parentExists =
+    parent === '' || parent === rootIssues || options.issues.some((issue) => issue.id === parent);
+  return {
+    ...filters,
+    parent: parentExists ? parent : '',
+    tagIds: tagIds.filter((id) => options.tags.some((tag) => tag.id === id)),
+  };
 }
 
 /** Issues that have children, by title. The selected one stays when it loses its last child. */

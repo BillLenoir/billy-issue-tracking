@@ -1,14 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
 
-/** What the URL hash shows over the list: nothing, one issue (#issue/<id>), or a new issue (#new). */
-export type HashRoute = { kind: 'list' } | { kind: 'issue'; id: string } | { kind: 'new' };
+/**
+ * What the URL hash shows over the list: nothing, one issue (#issue/<id>), a new issue (#new),
+ * or tag management (#tags).
+ */
+export type HashRoute =
+  { kind: 'list' } | { kind: 'issue'; id: string } | { kind: 'new' } | { kind: 'tags' };
 
 export const issueHref = (id: string) => `#issue/${encodeURIComponent(id)}`;
 export const newIssueHref = '#new';
+export const tagsHref = '#tags';
 
 function parse(hash: string): HashRoute {
   if (hash === newIssueHref) {
     return { kind: 'new' };
+  }
+  if (hash === tagsHref) {
+    return { kind: 'tags' };
   }
   const match = /^#issue\/(.+)$/.exec(hash);
   return match ? { kind: 'issue', id: decodeURIComponent(match[1]) } : { kind: 'list' };

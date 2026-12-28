@@ -23,6 +23,10 @@ type Documents = {
     "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": typeof types.FilterOptionsDocument,
     "\n  query Issues($filter: IssueFilter) {\n    issues(filter: $filter) {\n      id\n      title\n      state\n      createdAt\n      tags {\n        id\n        title\n      }\n    }\n  }\n": typeof types.IssuesDocument,
     "\n  mutation CreateIssue($input: CreateIssueInput!) {\n    createIssue(input: $input) {\n      id\n    }\n  }\n": typeof types.CreateIssueDocument,
+    "\n  query TagList {\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      tags {\n        id\n      }\n    }\n  }\n": typeof types.TagListDocument,
+    "\n  mutation CreateTag($input: CreateTagInput!) {\n    createTag(input: $input) {\n      id\n      title\n    }\n  }\n": typeof types.CreateTagDocument,
+    "\n  mutation UpdateTag($id: ID!, $input: UpdateTagInput!) {\n    updateTag(id: $id, input: $input) {\n      id\n      title\n    }\n  }\n": typeof types.UpdateTagDocument,
+    "\n  mutation DeleteTag($id: ID!) {\n    deleteTag(id: $id)\n  }\n": typeof types.DeleteTagDocument,
 };
 const documents: Documents = {
     "\n  query Issue($id: ID!) {\n    issue(id: $id) {\n      id\n      title\n      description\n      state\n      createdAt\n      parent {\n        id\n        title\n      }\n      children {\n        id\n        title\n        state\n      }\n      tags {\n        id\n        title\n      }\n    }\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n  }\n": types.IssueDocument,
@@ -34,6 +38,10 @@ const documents: Documents = {
     "\n  query FilterOptions {\n    workflowStates {\n      value\n      label\n    }\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      title\n      parent {\n        id\n      }\n    }\n  }\n": types.FilterOptionsDocument,
     "\n  query Issues($filter: IssueFilter) {\n    issues(filter: $filter) {\n      id\n      title\n      state\n      createdAt\n      tags {\n        id\n        title\n      }\n    }\n  }\n": types.IssuesDocument,
     "\n  mutation CreateIssue($input: CreateIssueInput!) {\n    createIssue(input: $input) {\n      id\n    }\n  }\n": types.CreateIssueDocument,
+    "\n  query TagList {\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      tags {\n        id\n      }\n    }\n  }\n": types.TagListDocument,
+    "\n  mutation CreateTag($input: CreateTagInput!) {\n    createTag(input: $input) {\n      id\n      title\n    }\n  }\n": types.CreateTagDocument,
+    "\n  mutation UpdateTag($id: ID!, $input: UpdateTagInput!) {\n    updateTag(id: $id, input: $input) {\n      id\n      title\n    }\n  }\n": types.UpdateTagDocument,
+    "\n  mutation DeleteTag($id: ID!) {\n    deleteTag(id: $id)\n  }\n": types.DeleteTagDocument,
 };
 
 /**
@@ -86,6 +94,22 @@ export function graphql(source: "\n  query Issues($filter: IssueFilter) {\n    i
  * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
  */
 export function graphql(source: "\n  mutation CreateIssue($input: CreateIssueInput!) {\n    createIssue(input: $input) {\n      id\n    }\n  }\n"): (typeof documents)["\n  mutation CreateIssue($input: CreateIssueInput!) {\n    createIssue(input: $input) {\n      id\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  query TagList {\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      tags {\n        id\n      }\n    }\n  }\n"): (typeof documents)["\n  query TagList {\n    tags {\n      id\n      title\n    }\n    issues {\n      id\n      tags {\n        id\n      }\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation CreateTag($input: CreateTagInput!) {\n    createTag(input: $input) {\n      id\n      title\n    }\n  }\n"): (typeof documents)["\n  mutation CreateTag($input: CreateTagInput!) {\n    createTag(input: $input) {\n      id\n      title\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation UpdateTag($id: ID!, $input: UpdateTagInput!) {\n    updateTag(id: $id, input: $input) {\n      id\n      title\n    }\n  }\n"): (typeof documents)["\n  mutation UpdateTag($id: ID!, $input: UpdateTagInput!) {\n    updateTag(id: $id, input: $input) {\n      id\n      title\n    }\n  }\n"];
+/**
+ * The graphql function is used to parse GraphQL queries into a document that can be used by GraphQL clients.
+ */
+export function graphql(source: "\n  mutation DeleteTag($id: ID!) {\n    deleteTag(id: $id)\n  }\n"): (typeof documents)["\n  mutation DeleteTag($id: ID!) {\n    deleteTag(id: $id)\n  }\n"];
 
 export function graphql(source: string) {
   return (documents as any)[source] ?? {};

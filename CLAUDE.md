@@ -8,7 +8,7 @@ Runs locally only; no auth, no multi-user.
 - Issue: title (required, non-empty), description (Markdown, optional), parent (optional),
   workflow state (required), created at (set on creation, never changed; stored as
   integer milliseconds since the epoch).
-- Tag: title (required, unique, case-insensitive).
+- Tag: title (required, unique, case-insensitive; surrounding spaces are trimmed).
 - An issue has zero or one parent and any number of children.
 - Siblings are implicit: issues that share the same parent. Nothing is stored for them.
 - Issues and tags are many-to-many.
@@ -18,7 +18,7 @@ Runs locally only; no auth, no multi-user.
 - One of four values:
 
   | Stored value | Display label |
-  |--------------|---------------|
+  | ------------ | ------------- |
   | backlog      | Backlog       |
   | in_progress  | In Progress   |
   | done         | Done          |
@@ -106,7 +106,8 @@ audit trail/history (planned as a later feature).
 - Send only the filters that are set: the API rejects null for most input fields.
 - No router, no UI component library, plain CSS (ui/src/styles.css) for now.
 - One issue opens in a modal layer over the list (native `<dialog>`), which is also the edit
-  and create view. The URL hash records it: `#issue/<id>` or `#new`, so Back and reload work.
+  and create view. Tag management opens in the same kind of layer. The URL hash records it:
+  `#issue/<id>`, `#new` or `#tags`, so Back and reload work.
 - Descriptions render with react-markdown + remark-gfm. Raw HTML in Markdown is not rendered.
 
 ## Project configuration
