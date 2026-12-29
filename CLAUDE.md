@@ -107,7 +107,8 @@ audit trail/history (planned as a later feature).
 - No router, no UI component library, plain CSS (ui/src/styles.css) for now.
 - One issue opens in a modal layer over the list (native `<dialog>`), which is also the edit
   and create view. Tag management opens in the same kind of layer. The URL hash records it:
-  `#issue/<id>`, `#new` or `#tags`, so Back and reload work.
+  `#issue/<id>`, `#new` or `#tags`, so Back and reload work. Anything that would lose unsaved
+  edits asks first, including Back and reload (useHashRoute.ts).
 - Descriptions render with react-markdown + remark-gfm. Raw HTML in Markdown is not rendered.
 
 ## Project configuration

@@ -3,11 +3,16 @@ import { Layer } from '../Layer';
 
 const titleId = 'tag-layer-title';
 
+interface TagLayerProps {
+  onClose: () => void;
+  onDirtyChange: (dirty: boolean) => void;
+}
+
 /** Tag management in a modal layer. */
-export function TagLayer({ onClose }: { onClose: () => void }) {
+export function TagLayer({ onClose, onDirtyChange }: TagLayerProps) {
   return (
     <Layer titleId={titleId} onClose={onClose}>
-      {({ onDirtyChange }) => <TagList titleId={titleId} onDirtyChange={onDirtyChange} />}
+      <TagList titleId={titleId} onDirtyChange={onDirtyChange} />
     </Layer>
   );
 }

@@ -9,31 +9,36 @@ interface IssueLayerProps {
   onClose: () => void;
   onCreated: (id: string) => void;
   onDeleted: () => void;
+  onDirtyChange: (dirty: boolean) => void;
 }
 
 /** One issue, or the create form, in a modal layer. */
-export function IssueLayer({ route, onClose, onCreated, onDeleted }: IssueLayerProps) {
+export function IssueLayer({
+  route,
+  onClose,
+  onCreated,
+  onDeleted,
+  onDirtyChange,
+}: IssueLayerProps) {
   return (
     <Layer titleId={titleId} onClose={onClose}>
-      {({ requestClose, onDirtyChange }) =>
-        route.kind === 'new' ? (
-          <NewIssue
-            titleId={titleId}
-            onCreated={onCreated}
-            onCancel={requestClose}
-            onDirtyChange={onDirtyChange}
-          />
-        ) : (
-          // Keyed by issue, so moving to a parent or child starts fresh (not in edit mode).
-          <IssueDetails
-            key={route.id}
-            id={route.id}
-            titleId={titleId}
-            onDeleted={onDeleted}
-            onDirtyChange={onDirtyChange}
-          />
-        )
-      }
+      {route.kind === 'new' ? (
+        <NewIssue
+          titleId={titleId}
+          onCreated={onCreated}
+          onCancel={onClose}
+          onDirtyChange={onDirtyChange}
+        />
+      ) : (
+        // Keyed by issue, so moving to a parent or child starts fresh (not in edit mode).
+        <IssueDetails
+          key={route.id}
+          id={route.id}
+          titleId={titleId}
+          onDeleted={onDeleted}
+          onDirtyChange={onDirtyChange}
+        />
+      )}
     </Layer>
   );
 }

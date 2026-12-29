@@ -51,7 +51,7 @@ const IssuesQuery = graphql(`
 const noFilters: FilterValues = { text: '', state: '', parent: '', tagIds: [] };
 
 export function IssuesPage() {
-  const { route, navigate, close } = useHashRoute();
+  const { route, navigate, close, setDirty } = useHashRoute();
   const options = useQuery(FilterOptionsQuery);
   const allIssues = options.data?.issues;
 
@@ -114,13 +114,14 @@ export function IssuesPage() {
           filtered={Object.keys(filter).length > 0}
         />
       )}
-      {route.kind === 'tags' && <TagLayer onClose={() => close()} />}
+      {route.kind === 'tags' && <TagLayer onClose={() => close()} onDirtyChange={setDirty} />}
       {(route.kind === 'issue' || route.kind === 'new') && (
         <IssueLayer
           route={route}
           onClose={() => close()}
           onCreated={(id) => navigate(issueHref(id), { replace: true })}
           onDeleted={() => close({ replace: true })}
+          onDirtyChange={setDirty}
         />
       )}
     </section>
