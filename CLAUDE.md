@@ -120,6 +120,9 @@ audit trail/history (planned as a later feature).
   `./schema.js`, and `../db/index.js` for a directory. tsc reports any that are missing.
   ui/ is bundled by Vite (bundler resolution), so its imports have no extension.
 - .projenrc.ts and the dev task run with tsx.
+- Prettier owns layout; ESLint owns code problems, including React hooks in ui/src. Files a
+  tool writes are ignored by Prettier; config files whose contents are written out in
+  .projenrc.ts are checked.
 - vitest.config.ts makes Vitest resolve packages with Node's export conditions. Without it,
   tests load two copies of graphql (graphql 17 has a 'development' build that only Vitest picks).
 
@@ -130,7 +133,9 @@ audit trail/history (planned as a later feature).
 - Dev on the testing database: npx projen dev-testing (empties and reseeds it first)
 - UI dev: npx projen ui:dev (UI at <http://localhost:5173>; run alongside npx projen dev)
 - Regenerate UI query types: npx projen ui:codegen
-- Build: npx projen build
+- Build: npx projen build (runs ESLint and the format check first)
+- Lint: npx projen eslint (fixes what it can)
+- Format: npx projen format (check only: npx projen format:check)
 - Test: npx projen test (watch: npx projen test:watch)
 - Generate migration: npx projen db:generate
 - Run migrations: npx projen db:migrate (production; BILLY_DB=testing for the testing database)

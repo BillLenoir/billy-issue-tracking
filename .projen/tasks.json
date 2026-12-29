@@ -196,6 +196,7 @@
             "--no-error-on-unmatched-pattern",
             "$@",
             "src",
+            "ui/src",
             "test",
             "projenrc",
             ".projenrc.ts"
@@ -209,6 +210,15 @@
       "steps": [
         {
           "exec": "prettier --write ."
+        }
+      ]
+    },
+    "format:check": {
+      "name": "format:check",
+      "description": "Fail if a file is not formatted with Prettier (fix with: npx projen format)",
+      "steps": [
+        {
+          "exec": "prettier --check ."
         }
       ]
     },
@@ -275,7 +285,15 @@
     },
     "pre-compile": {
       "name": "pre-compile",
-      "description": "Prepare the project for compilation"
+      "description": "Prepare the project for compilation",
+      "steps": [
+        {
+          "spawn": "eslint"
+        },
+        {
+          "spawn": "format:check"
+        }
+      ]
     },
     "test": {
       "name": "test",
@@ -358,7 +376,7 @@
             "--peer",
             "--no-deprecated",
             "--dep=dev,prod,peer,optional",
-            "--filter=@graphql-codegen/cli,@graphql-codegen/client-preset,@types/better-sqlite3,@types/node,@types/react,@types/react-dom,@vitejs/plugin-react,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,prettier,projen,tsx,typescript,vite,vitest,@apollo/client,@apollo/server,better-sqlite3,drizzle-orm,graphql,react,react-dom,react-markdown,remark-gfm,rxjs,zod"
+            "--filter=@graphql-codegen/cli,@graphql-codegen/client-preset,@types/better-sqlite3,@types/node,@types/react,@types/react-dom,@vitejs/plugin-react,drizzle-kit,eslint-config-prettier,eslint-import-resolver-typescript,eslint-plugin-import,eslint-plugin-prettier,eslint-plugin-react-hooks,prettier,projen,tsx,typescript,vite,vitest,@apollo/client,@apollo/server,better-sqlite3,drizzle-orm,graphql,react,react-dom,react-markdown,remark-gfm,rxjs,zod"
           ]
         },
         {
@@ -383,6 +401,7 @@
             "eslint-import-resolver-typescript",
             "eslint-plugin-import",
             "eslint-plugin-prettier",
+            "eslint-plugin-react-hooks",
             "eslint",
             "prettier",
             "projen",

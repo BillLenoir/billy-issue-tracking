@@ -2,3 +2,10 @@
 schema.graphql
 ui/src/gql/
 ui/dist/
+.eslintrc.json
+.github/
+.mergify.yml
+.projen/
+.vscode/
+drizzle/
+tsconfig.json
