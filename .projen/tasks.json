@@ -142,11 +142,14 @@
     },
     "dev": {
       "name": "dev",
-      "description": "Run the GraphQL API on the production database, restarting on source changes",
+      "description": "Migrate the production database, then run the GraphQL API on it, restarting on source changes",
       "env": {
         "BILLY_DB": "production"
       },
       "steps": [
+        {
+          "spawn": "db:migrate"
+        },
         {
           "exec": "tsx watch src/index.ts"
         }

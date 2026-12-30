@@ -109,6 +109,7 @@ audit trail/history (planned as a later feature).
   and create view. Tag management opens in the same kind of layer. The URL hash records it:
   `#issue/<id>`, `#new` or `#tags`, so Back and reload work. Anything that would lose unsaved
   edits asks first, including Back and reload (useHashRoute.ts).
+- Times are shown on a 24-hour clock, whatever the locale (ui/src/issues/format.ts).
 - Descriptions render with react-markdown + remark-gfm. Raw HTML in Markdown is not rendered.
 
 ## Project configuration
@@ -128,8 +129,8 @@ audit trail/history (planned as a later feature).
 
 ## Commands
 
-- Dev: npx projen dev (production database; GraphQL API at <http://localhost:4000>; set PORT
-  to change it)
+- Dev: npx projen dev (production database, applying any new migrations first; GraphQL API at
+  <http://localhost:4000>; set PORT to change it)
 - Dev on the testing database: npx projen dev-testing (empties and reseeds it first)
 - UI dev: npx projen ui:dev (UI at <http://localhost:5173>; run alongside npx projen dev)
 - Regenerate UI query types: npx projen ui:codegen

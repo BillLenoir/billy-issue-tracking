@@ -116,7 +116,7 @@ project.vscode?.settings.addSettings(
 project.addTask('db:generate', {
   exec: 'drizzle-kit generate --config=drizzle.config.ts',
 });
-project.addTask('db:migrate', {
+const dbMigrate = project.addTask('db:migrate', {
   description: 'Apply migrations to the database BILLY_DB selects (production by default)',
   exec: 'drizzle-kit migrate --config=drizzle.config.ts',
 });
@@ -126,11 +126,13 @@ const dbSeed = project.addTask('db:seed', {
   env: { BILLY_DB: 'testing' },
 });
 
-project.addTask('dev', {
-  description: 'Run the GraphQL API on the production database, restarting on source changes',
-  exec: 'tsx watch src/index.ts',
+const dev = project.addTask('dev', {
+  description:
+    'Migrate the production database, then run the GraphQL API on it, restarting on source changes',
   env: { BILLY_DB: 'production' },
 });
+dev.spawn(dbMigrate);
+dev.exec('tsx watch src/index.ts');
 const devTesting = project.addTask('dev-testing', {
   description: 'Reseed the testing database, then run the GraphQL API on it',
   env: { BILLY_DB: 'testing' },
