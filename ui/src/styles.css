@@ -120,6 +120,9 @@ button:disabled {
   border-radius: 6px;
   padding: 0.375rem 0.5rem;
   min-width: 12rem;
+  /* Safari makes a select shorter than an input with the same padding. */
+  box-sizing: border-box;
+  height: 2.25rem;
 }
 
 .filter-tags {
@@ -156,6 +159,10 @@ button:disabled {
   font-size: 0.875rem;
   color: var(--muted);
   background: var(--surface-alt);
+}
+
+.issue-table time {
+  white-space: nowrap;
 }
 
 .state,
